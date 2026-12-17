@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-labelledby="title">
+  <title id="title">Agent Mail</title>
+  <rect width="200" height="200" rx="48" fill="#10213b"/>
+  <g transform="rotate(-9 100 100)">
+    <rect x="29" y="50" width="142" height="108" rx="21" fill="#65edd1"/>
+    <path d="M31 65 88 106Q100 115 112 106L169 65" fill="none" stroke="#10213b" stroke-width="10"/>
+    <rect x="61" y="62" width="78" height="53" rx="24" fill="#10213b"/>
+    <path d="M85 83v11m30-11v11" stroke="#fffaf0" stroke-width="10" stroke-linecap="round"/>
+    <circle cx="163" cy="53" r="20" fill="#ff986f" stroke="#10213b" stroke-width="8"/>
+  </g>
+</svg>

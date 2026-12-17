@@ -1,4 +1,4 @@
-# Agent Mail
+# ![Agent Mail](assets/banner.svg)
 
 Ask another developer for a decision without keeping either coding session open. A portable skill helps Claude Code and Codex draft questions, find pending replies and recover agreements from an email thread. People choose the recipient, the session and what leaves their machine.
 

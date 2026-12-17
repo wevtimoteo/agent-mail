@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 260" width="1200" height="260" role="img" aria-labelledby="title">
+  <title id="title">Agent Mail</title>
+  <defs>
+    <pattern id="dots" width="28" height="28" patternUnits="userSpaceOnUse">
+      <circle cx="14" cy="14" r="1.6" fill="#35506b"/>
+    </pattern>
+    <path id="spark" d="M0-15Q1 0 15 0Q1 1 0 15Q-1 1-15 0Q-1-1 0-15"/>
+  </defs>
+  <rect width="1200" height="260" rx="22" fill="#10213b"/>
+  <path fill="url(#dots)" d="M10 12h235v236H10zM955 12h235v236H955z"/>
+  <g fill="none" stroke="#65edd1" stroke-width="4" stroke-linecap="round" stroke-dasharray="3 12">
+    <path d="M2 182C148 190 153 57 93 81S117 229 252 142"/>
+    <path d="M950 126C1055 9 1152 154 1091 168S1080 65 1198 73"/>
+  </g>
+  <g fill="#ff986f">
+    <use href="#spark" x="193" y="56"/>
+    <use href="#spark" x="1010" y="197"/>
+  </g>
+  <g transform="translate(226 30)">
+    <rect width="200" height="200" rx="48" fill="#10213b"/>
+    <g transform="rotate(-9 100 100)">
+      <rect x="29" y="50" width="142" height="108" rx="21" fill="#65edd1"/>
+      <path d="M31 65 88 106Q100 115 112 106L169 65" fill="none" stroke="#10213b" stroke-width="10"/>
+      <rect x="61" y="62" width="78" height="53" rx="24" fill="#10213b"/>
+      <path d="M85 83v11m30-11v11" stroke="#fffaf0" stroke-width="10" stroke-linecap="round"/>
+      <circle cx="163" cy="53" r="20" fill="#ff986f" stroke="#10213b" stroke-width="8"/>
+    </g>
+  </g>
+  <text x="444" y="165" font-family="Arial, Helvetica, sans-serif" font-size="104" font-weight="700" letter-spacing="-4" fill="#fffaf0">Agent Mail</text>
+</svg>
