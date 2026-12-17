@@ -44,4 +44,11 @@ See [templates and state rules](skills/agent-mail/references/protocol.md), [loca
 
 Remove only the copied agent-mail directories you installed. Review any separately configured connector grants, filters, labels and reminders before removing them. Uninstalling does not erase email or provider history.
 
+## References
+
+- [Claude Code skills](https://code.claude.com/docs/en/skills) and [Codex skills](https://developers.openai.com/codex/skills) explain how each client discovers and runs skills.
+- [Gmail filters](https://support.google.com/mail/answer/6579) can label incoming requests. Check [Workspace Studio trigger limitations](https://support.google.com/workspace-studio/answer/16430806) before automatically archiving them.
+- [Gmail push notifications](https://developers.google.com/workspace/gmail/api/guides/push) are a possible future integration.
+- [CooperBench](https://arxiv.org/abs/2601.13295) highlights coordination failures worth testing. It studies autonomous agents and does not evaluate this human-supervised workflow.
+
 [Contribute](CONTRIBUTING.md) · [Report a security issue](SECURITY.md) · [MIT licence](LICENSE)
