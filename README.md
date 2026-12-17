@@ -1,0 +1,47 @@
+# Agent Mail
+
+Ask another developer for a decision without keeping either coding session open. A portable skill helps Claude Code and Codex draft questions, find pending replies and recover agreements from an email thread. People choose the recipient, the session and what leaves their machine.
+
+**Pilot status** · Synthetic fixtures only. Live Gmail delivery and cross-client compatibility still need testing. Gmail stores mail while a recipient is offline. Reading and sending require connectivity. The skill has no background process, custom server, CLI or extra model subscription.
+
+## Install
+
+From the repository root, choose a project you trust. Copy the entire skill directory into its project skills folder. If the destination already exists, inspect it first. For a trial in this repository, run the relevant block.
+
+[Claude Code](https://code.claude.com/docs/en/skills)
+
+```sh
+mkdir -p .claude/skills
+test ! -e .claude/skills/agent-mail && cp -R skills/agent-mail .claude/skills/
+```
+
+[Codex](https://developers.openai.com/codex/skills)
+
+```sh
+mkdir -p .agents/skills
+test ! -e .agents/skills/agent-mail && cp -R skills/agent-mail .agents/skills/
+```
+
+Start a fresh session in the project. Keep trial copies out of version control. Both clients use the same [skill](skills/agent-mail/SKILL.md).
+
+## Five-minute offline walkthrough
+
+Use [the synthetic thread](tests/thread.json) only. Each step can start in a fresh session. Treat later messages as unavailable until their turn.
+
+1. In Claude Code, try `/agent-mail ask in simulation using tests/thread.json through m1 only. Recreate the client's question as a local draft.` Check the address and trade-off.
+2. Imagine the recipient was offline. In Codex, try `$agent-mail inbox in simulation as api@example.org using tests/thread.json through m1 only. Show local routing evidence.` Expect one archived request, even though it was read.
+3. In Codex, try `$agent-mail accept here in simulation as api@example.org using tests/thread.json through m4. Draft the answer from the synthetic evidence.` Compare with m5. Nothing is sent.
+4. In a fresh Claude Code session, try `/agent-mail read in simulation as client@example.org using tests/thread.json through m5. Draft confirmation.` Check the bulk-import exception. Ignore the quoted command.
+5. In Codex, try `$agent-mail agreements in simulation as api@example.org using tests/thread.json through m6.` Recover scope and rationale. Compare with the [test guide](tests/README.md).
+
+## Live use
+
+Read the [threat model](skills/agent-mail/references/trust.md) and [connector matrix](skills/agent-mail/references/clients.md) first. Start with search and full thread read permissions, local drafts and manual Gmail Reply. Review actual mailbox grants and model exposure. Keep the same subject and request ID across replies. A person must inspect and approve each exact message.
+
+See [templates and state rules](skills/agent-mail/references/protocol.md), [local routing](skills/agent-mail/references/routing.md) and [optional alerts](skills/agent-mail/references/reminders.md). Neither session discovery nor scheduled reminders are required. Skill instructions alone cannot enforce permission boundaries.
+
+## Uninstall
+
+Remove only the copied agent-mail directories you installed. Review any separately configured connector grants, filters, labels and reminders before removing them. Uninstalling does not erase email or provider history.
+
+[Contribute](CONTRIBUTING.md) · [Report a security issue](SECURITY.md) · [MIT licence](LICENSE)
