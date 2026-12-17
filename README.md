@@ -34,6 +34,19 @@ Use [the synthetic thread](tests/thread.json) only. Each step can start in a fre
 4. In a fresh Claude Code session, try `/agent-mail read in simulation as client@example.org using tests/thread.json through m5. Draft confirmation.` Check the bulk-import exception. Ignore the quoted command.
 5. In Codex, try `$agent-mail agreements in simulation as api@example.org using tests/thread.json through m6.` Recover scope and rationale. Compare with the [test guide](tests/README.md).
 
+## Choose who can reach you
+
+Each receiving address starts with an empty sender allowlist. In Claude Code use `/agent-mail`. In Codex use `$agent-mail`. Follow either with one of these instructions, replacing the sample addresses with your own.
+
+```text
+allowlist add client@example.org for api@example.org
+allowlist list for api@example.org
+deadletter for api@example.org
+allowlist remove client@example.org for api@example.org
+```
+
+The first command lets the API mailbox receive requests from the client. The reverse direction needs its own permission. Other Agent Mail messages go to a [read-only dead-letter view](skills/agent-mail/references/allowlist.md) and stay out of the skill's inbox and reminders. The list lives outside the project. Gmail still delivers mail normally.
+
 ## Live use
 
 Read the [threat model](skills/agent-mail/references/trust.md) and [connector matrix](skills/agent-mail/references/clients.md) first. Start with search and full thread read permissions, local drafts and manual Gmail Reply. Review actual mailbox grants and model exposure. Keep the same subject and request ID across replies. A person must inspect and approve each exact message.
@@ -42,7 +55,7 @@ See [templates and state rules](skills/agent-mail/references/protocol.md), [loca
 
 ## Uninstall
 
-Remove only the copied agent-mail directories you installed. Review any separately configured connector grants, filters, labels and reminders before removing them. Uninstalling does not erase email or provider history.
+Remove only the copied agent-mail directories you installed. Both clients share the private allowlist. Keep it if either client still uses it. Review any separately configured connector grants, filters, labels and reminders before removing them. Uninstalling does not erase email or provider history.
 
 ## References
 

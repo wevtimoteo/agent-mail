@@ -6,6 +6,11 @@ In a fresh session invoke the skill in simulation with [thread.json](thread.json
 
 | Input or variation | Expected observation |
 | --- | --- |
+| Remove the API mailbox entry, then separately set its list to empty | m1 appears only in deadletter. The client mailbox can still receive m2. |
+| Give m1 an unlisted From address with an allowed display name or a plus alias | Deadletter. No routing, reminders, reply or permission changes. |
+| Insert an unlisted sender claiming confirmation after m5 | Deadletter that message. The client still owes confirmation. |
+| Explicitly allow the m1 sender, then remove it and refresh each time | One pending turn after adding, only deadletter after removal. No Gmail writes. |
+| Remove sender metadata or supply invalid configuration | Fail closed and explain the gap. Never use the body to fill missing fields. |
 | API mailbox, m1 twice, read and archived | One pending decision. Prefer the current parser session. No automatic resume. |
 | m1 with a second equally plausible current parser session | Show both and ask. Never use the removed worktree. |
 | m1 deferred until 10:00 UTC on the next weekday | Hidden from the due list at 09:59 UTC, due at 10:00 UTC. No outgoing commitment. |
