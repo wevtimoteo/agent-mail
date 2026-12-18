@@ -2,9 +2,23 @@
 
 Ask another developer for a decision without keeping either coding session open. A portable skill helps Claude Code and Codex draft questions, find pending replies and recover agreements from an email thread. People choose the recipient, the session and what leaves their machine.
 
-**Pilot status** · Synthetic fixtures only. Live Gmail delivery and cross-client compatibility still need testing. Gmail stores mail while a recipient is offline. Reading and sending require connectivity. The skill has no background process, custom server, CLI or extra model subscription.
+**Pilot status** · Tested with synthetic mail. Live accounts, notification clicks and model interoperability still need verification.
 
-## Install
+## Try the terminal inbox
+
+With Elixir 1.18+ and Python 3.11+ installed, run this from the repository root.
+
+```sh
+bin/agent-mail demo
+```
+
+The demo opens a synthetic request awaiting confirmation. Enter `d 30` to defer it for 30 minutes, `4` to see deferred requests or `q` to quit. No mailbox setup is needed.
+
+**Listening, filtering, browsing and notifications use zero model tokens.** Only an explicit assistant action followed by a client choice sends the selected conversation text to a model. Replies stay local for manual review and sending.
+
+See the [terminal guide](TERMINAL.md) for Apple Mail, IMAP, native macOS alerts and assistant controls. You can also use the skill independently.
+
+## Install the standalone skill
 
 From the repository root, choose a project you trust. Copy the entire skill directory into its project skills folder. If the destination already exists, inspect it first. For a trial in this repository, run the relevant block.
 
