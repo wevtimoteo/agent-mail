@@ -6,10 +6,12 @@ Ask another developer for a decision without keeping either coding session open.
 
 ## Try the terminal inbox
 
-With Elixir 1.18+ and Python 3.11+ installed, run this from the repository root.
+Build the Docker image from the repository root. The demo and tests run offline without installing Elixir on the host.
 
 ```sh
-bin/agent-mail demo
+docker build -t agent-mail .
+docker run --rm --network none agent-mail mix test
+docker run --rm -it --network none agent-mail
 ```
 
 The demo opens a synthetic request awaiting confirmation. Enter `d 30` to defer it for 30 minutes, `4` to see deferred requests or `q` to quit. No mailbox setup is needed.

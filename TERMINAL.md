@@ -1,16 +1,20 @@
 # Terminal inbox
 
-Run from a trusted clone with Elixir 1.18 or later and Python 3.11 or later with SQLite. The terminal uses standard libraries and line input. It needs no tmux, hosted service or model to listen. The standalone skill still works without these runtimes.
+Run from a trusted clone. The Docker image contains Elixir, OTP, the SQLite adapter and the mail parser. Listening requires no tmux, hosted service or model. The standalone skill remains independent.
 
 ## Explore offline
 
 ```sh
-bin/agent-mail demo
-bin/agent-mail demo --account api@example.org --through 1
-bin/agent-mail demo --through 6
+docker build -t agent-mail .
+docker run --rm --network none agent-mail mix test
+docker run --rm -it --network none agent-mail
+docker run --rm -it --network none agent-mail bin/agent-mail demo --account api@example.org --through 1
+docker run --rm -it --network none agent-mail bin/agent-mail demo --through 6
 ```
 
-The examples show a confirmation due, the original API question and an agreement. The demo uses a separate local snapshot and the fixture's allowlist. Deferrals persist across launches. It never connects to a mailbox. Choosing an assistant can still use a real model.
+The three demos show a confirmation due, the original API question and an agreement. They use a separate snapshot and the fixture's allowlist. Rebuild after changing source files. To keep deferrals between container runs, add `-v agent-mail-state:/home/inbox/.config/agent-mail` before the image name.
+
+Docker runs Linux. It cannot control Apple Mail, display native macOS alerts or access host model clients. For those features, run natively on macOS with Elixir 1.18+ and OTP 27+ and run `mix deps.get` first. The remaining commands use the native launcher. The demo never contacts a mailbox. Choosing an installed assistant can still use a real model.
 
 Enter a command followed by Return.
 
@@ -56,7 +60,17 @@ bin/agent-mail sync --source imap --account api@example.org
 bin/agent-mail inbox --source imap --account api@example.org
 ```
 
-Use ASCII IMAP folder names as exposed by the server. The client selects folders read-only and uses BODY.PEEK. It reads at most 256 KiB per matching message. Oversized or HTML-only messages need manual review. Empty or missing folders, unsupported authentication and network errors can limit coverage. On sync failure the inbox reports cached results.
+To use IMAP in Docker, pass only the required environment variables and mount the allowlist read-only. The image runs as UID 10001. Make sure it can read the mounted file. A live connection requires network access.
+
+```sh
+docker run --rm -it -e AGENT_MAIL_IMAP_HOST -e AGENT_MAIL_FOLDERS \
+  -e AGENT_MAIL_IMAP_TOKEN -e AGENT_MAIL_IMAP_PASSWORD -e AGENT_MAIL_IMAP_USER \
+  -v agent-mail-state:/home/inbox/.config/agent-mail \
+  -v "$HOME/.config/agent-mail/allowlist.json:/home/inbox/.config/agent-mail/allowlist.json:ro" \
+  agent-mail bin/agent-mail inbox --source imap --account api@example.org
+```
+
+Use ASCII IMAP folder names as exposed by the server. The client selects folders read-only and uses BODY.PEEK. It reads at most 256 KiB per matching message. Oversized or HTML-only messages need manual review. Unsupported character sets go to dead letters. Missing folders, unsupported authentication and network errors can limit coverage. On sync failure the inbox reports cached results.
 
 ## Listen without a model
 
@@ -67,9 +81,9 @@ bin/build-notifier
 bin/agent-mail listen --source apple --account api@example.org
 ```
 
-For IMAP substitute `imap` for `apple`. Run one listener per mailbox. Leave it running and stop with Control-C. No service is installed. The first successful sync can alert on existing pending turns. The helper requests notification access when first needed. It posts a generic alert without sender or body. While the listener runs, clicking opens the cached thread through the default macOS handler for .command files. The login shell needs Mix and Python on PATH. Other platforms print a generic notice.
+For IMAP substitute `imap` for `apple`. Run one listener per mailbox. Leave it running and stop with Control-C. No service is installed. The first successful sync can alert on existing pending turns. The helper requests notification access when first needed. It posts a generic alert without sender or body. While the listener runs, clicking opens the cached thread through the default macOS handler for .command files. The login shell needs Mix on PATH. Other platforms print a generic notice.
 
-The listener reconciles configured folders on startup and roughly once a minute. Python 3.14+ can wake earlier via IMAP IDLE on the first received folder when supported. This is a full scan of matching messages, intended for small pilot mailboxes. Network and CPU costs remain even though model usage is zero. Delivery records suppress repeat notices across restarts. A crash between delivery and recording can repeat an alert.
+The listener reconciles configured folders on startup and roughly once a minute. IMAP IDLE can wake it earlier on one received folder when supported. This is a full scan of matching messages, intended for small pilot mailboxes. Network and CPU costs remain even though model usage is zero. Delivery records suppress repeat notices across restarts. A crash between delivery and recording can repeat an alert.
 
 ## Ask an assistant
 
@@ -79,6 +93,6 @@ The CLI runs in a fresh temporary directory with restricted tool flags. These fl
 
 ## Verify and remove
 
-Run `mix test` and `python3 -B -m unittest discover -s test`. The tests use synthetic mail and fake CLIs. For a live pilot check permissions, folder coverage, offline recovery, one notification per pending turn, click-through and manual reply with consenting accounts. Separately verify the model's actual access before sharing sensitive text.
+Run the Docker `mix test` command above. All tests use synthetic data and local doubles. For a live pilot check permissions, folder coverage, offline recovery, one notification per pending turn, click-through and manual reply with consenting accounts. Separately verify the model's actual access before sharing sensitive text.
 
 To uninstall, stop the listener and remove the local build. Review cached state, allowlist and macOS permissions separately. The standalone skill shares the allowlist.
