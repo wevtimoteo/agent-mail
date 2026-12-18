@@ -88,7 +88,7 @@ defmodule AgentMail.Assistant do
         end)
 
       # Ports cannot half-close stdin. Redirect a private file, never interpolate mail into a command.
-      args = ["-c", ~S(exec "$@" < input), "agent-mail", name | flags(name)]
+      args = ["-c", ~S(exec "$@" < input 2>/dev/null), "agent-mail", name | flags(name)]
 
       port =
         Port.open({:spawn_executable, "/bin/sh"}, [

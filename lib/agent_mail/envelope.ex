@@ -37,7 +37,12 @@ defmodule AgentMail.Envelope do
     [sender] = fields["from"]
     [recipient] = fields["to"]
     [id] = fields["message-id"]
-    [subject] = fields["subject"]
+    [encoded] = fields["subject"]
+
+    {"subject", subject} =
+      RFC2822.parse_header("Subject: " <> encoded, charset_handler: &charset/2)
+
+    true = String.valid?(subject)
     from = mailbox(sender)
     to = mailbox(recipient)
 

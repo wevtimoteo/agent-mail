@@ -95,6 +95,7 @@ defmodule AgentMail.InboxTest do
       File.write!(path, """
       #!/bin/sh
       test -z "$AGENT_MAIL_IMAP_PASSWORD" || exit 1
+      test /dev/stderr -ef /dev/null || exit 1
       echo "$@"
       grep -q 'Client parser blocked' || exit 1
       echo 'selected input received'

@@ -3,6 +3,11 @@ defmodule AgentMail.AdaptersTest do
   alias AgentMail.{Envelope, IMAP, Policy, Store, Inbox}
   @account "api@example.org"
   @peer "client@example.org"
+
+  test "verified IMAP connections have a trust store" do
+    assert [_ | _] = :public_key.cacerts_get()
+  end
+
   @date "2026-01-12T10:00:00Z"
   @headers "From: Client <client@example.org>\r\nTo: api@example.org\r\nMessage-ID: <one@example.org>\r\nSubject: [PeerDecision] Test\r\n"
 
@@ -14,6 +19,27 @@ defmodule AgentMail.AdaptersTest do
       "id" => 42,
       "body" => "question"
     })
+  end
+
+  test "both adapters recognise encoded subjects before filtering" do
+    subject = "[PeerDecision] Test"
+    headers = String.replace(@headers, subject, "=?UTF-8?B?" <> Base.encode64(subject) <> "?=")
+
+    item = %{
+      "id" => 1,
+      "sent" => false,
+      "date" => @date,
+      "headers" => headers,
+      "body" => "question"
+    }
+
+    for row <- [
+          Envelope.apple(item),
+          Envelope.imap(headers <> "\r\nquestion", false, @date, "one")
+        ] do
+      assert [%{"subject" => ^subject, "body" => "question"}] =
+               Policy.filter([row], @account, MapSet.new([@peer]))
+    end
   end
 
   test "reject ambiguous headers and failed authentication even with comments and spaces" do

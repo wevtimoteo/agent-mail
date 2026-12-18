@@ -6,6 +6,7 @@ RUN mix deps.get --check-locked && mix deps.compile && MIX_ENV=test mix deps.com
 
 FROM elixir:1.18-slim
 WORKDIR /app
+COPY --from=build /etc/ssl/certs/ca-certificates.crt /etc/ssl/certs/ca-certificates.crt
 RUN useradd -m -u 10001 inbox && chown inbox /app && \
     install -d -m 700 -o inbox /home/inbox/.config/agent-mail
 COPY --from=build --chown=inbox /root/.mix /home/inbox/.mix
