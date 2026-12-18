@@ -13,7 +13,8 @@ defmodule AgentMail.Inbox do
       last = List.last(messages)
 
       state =
-        case Enum.reduce(messages, :review, &transition/2) do
+        case Enum.reduce(messages, :initial, &transition/2) do
+          :initial -> :review
           :confirm_in -> :inbox
           :confirm_out -> :waiting
           other -> other
@@ -97,6 +98,7 @@ defmodule AgentMail.Inbox do
     |> Enum.any?(&Regex.match?(~r/[\p{L}\p{N}]/u, &1))
   end
 
+  defp transition(_, :review), do: :review
   defp transition(%{type: :deadletter}, _), do: :deadletter
   defp transition(%{type: {"reply", "acknowledged"}}, state), do: state
 

@@ -42,6 +42,17 @@ defmodule AgentMail.InboxTest do
     end
   end
 
+  test "reopening cannot expose an ambiguous turn to the assistant", %{config: config} do
+    data = sync(%{config | through: "7"})
+
+    altered =
+      update_in(data, ["mail", Access.at(4), "body"], fn body ->
+        hd(String.split(body, "\n\n")) <> "\n\n> quoted decision"
+      end)
+
+    assert [%{status: :review, notify: false}] = Inbox.threads(altered)
+  end
+
   test "deferral survives reopening but expires on time", %{config: config} do
     [row] = Inbox.threads(sync(config))
     Store.call(config, "defer", [row.token, "300"])
