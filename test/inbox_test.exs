@@ -23,6 +23,25 @@ defmodule AgentMail.InboxTest do
     end
   end
 
+  test "empty and quoted decisions never establish agreement", %{config: config} do
+    data = sync(%{config | through: "6"})
+
+    for i <- [4, 5],
+        text <- [
+          "",
+          "   > Agreed",
+          "On Monday someone wrote:\n> Agreed",
+          "-----Original Message-----\nApproved"
+        ] do
+      altered =
+        update_in(data, ["mail", Access.at(i), "body"], fn body ->
+          hd(String.split(body, "\n\n")) <> "\n\n" <> text
+        end)
+
+      assert [%{status: :review}] = Inbox.threads(altered)
+    end
+  end
+
   test "deferral survives reopening but expires on time", %{config: config} do
     [row] = Inbox.threads(sync(config))
     Store.call(config, "defer", [row.token, "300"])

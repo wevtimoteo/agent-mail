@@ -27,14 +27,23 @@ def mailbox(header):
     return header.addresses[0].addr_spec
 
 
+def failed_auth(header):
+    # Strip nested comments before comparing method and result tokens.
+    text = str(header)
+    for _ in range(12):
+        if "(" not in text:
+            break
+        text = re.sub(r"\([^()]*\)", " ", text)
+    return "(" in text or re.search(r"\b(?:dmarc|dkim|spf)\s*(?:/\s*\d+\s*)?=\s*fail\b", text, re.I)
+
+
 def envelope(msg, sent, date, fallback):
     sender = mailbox(msg["From"])
     unsafe = (len(msg.get_all("From", [])) != 1 or len(msg.get_all("To", [])) != 1
               or len(msg.get_all("Reply-To", [])) > 1 or msg["Cc"] is not None
               or (msg["Reply-To"] is not None and mailbox(msg["Reply-To"]) != sender)
               or len(msg.get_all("Message-ID", [])) != 1
-              or any(re.search(r"\b(?:dmarc|dkim|spf)=fail\b", h, re.I)
-                     for h in msg.get_all("Authentication-Results", [])))
+              or any(failed_auth(h) for h in msg.get_all("Authentication-Results", [])))
     return {"messageId": str(msg["Message-ID"] or fallback), "date": date,
             "from": sender, "to": mailbox(msg["To"]), "unsafe": unsafe, "sent": sent,
             "subject": str(msg["Subject"] or ""), "body": ""}
@@ -91,9 +100,12 @@ def imap_rows(client, mapping):
             date = datetime.datetime.fromtimestamp(time.mktime(dt), datetime.timezone.utc)
             msg = email.message_from_bytes(data, policy=policy.default)
             row = envelope(msg, kind == "sent", date.isoformat(), folder + ":" + uid.decode())
-            part = msg.get_body(preferencelist=("plain",))
-            if part and len(data) < 262144:
-                row["body"] = part.get_content()
+            try:
+                part = msg.get_body(preferencelist=("plain",))
+                if part and len(data) < 262144:
+                    row["body"] = part.get_content(errors="strict")
+            except (LookupError, ValueError, TypeError):
+                row["unsafe"] = True
             yield row
 
 

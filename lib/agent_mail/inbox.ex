@@ -76,12 +76,25 @@ defmodule AgentMail.Inbox do
           key: hash(JSON.encode!([row["peer"], project, id])),
           request: id,
           project: project,
-          type: {type, status}
+          type: if(authored?(text), do: {type, status}, else: :review)
         })
 
       _ ->
         Map.merge(base, %{key: hash("review:" <> base.id), type: :review})
     end
+  end
+
+  defp authored?(text) do
+    text
+    |> String.split("\n")
+    |> Enum.map(&String.trim/1)
+    |> Enum.take_while(
+      &(not Regex.match?(
+          ~r/^(?:>|On .+wrote:|--$|-+ *(?:Original Message|Forwarded message)|From:)/i,
+          &1
+        ))
+    )
+    |> Enum.any?(&Regex.match?(~r/[\p{L}\p{N}]/u, &1))
   end
 
   defp transition(%{type: :deadletter}, _), do: :deadletter

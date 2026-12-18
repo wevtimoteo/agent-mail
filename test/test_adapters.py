@@ -55,11 +55,26 @@ class TestAdapters(unittest.TestCase):
     def test_apple_and_unsafe_headers(self, run):
         for header in ("", "Reply-To: outsider@example.org\r\n",
                        "Authentication-Results: example.org; dmarc=fail\r\n",
+                       "Authentication-Results: example.org; dmarc (test) = fail\r\n",
+                       "Authentication-Results: example.org; spf = fail\r\n",
                        "From: another@example.org\r\n"):
             run.return_value.stdout = json.dumps([dict(headers=HEAD + header, sent=False,
                                                        date="2026-01-12", id=1, body="hello")])
             row, = transport.apple()
             self.assertEqual(row["unsafe"], bool(header))
+
+    def test_bad_charset_does_not_hide_next_message(self):
+        class Broken(Server):
+            def uid(self, operation, uid, *fields):
+                if operation == "SEARCH" and self.folder == '"Inbox"':
+                    return "OK", [b"1 2"]
+                if uid == b"1":
+                    data = HEAD + 'Content-Type: text/plain; charset="nosuchcharset"\r\n\r\nbody'
+                    return "OK", [(b'1 (INTERNALDATE "12-Jan-2026 10:00:00 +0000"', data.encode())]
+                return super().uid(operation, uid, *fields)
+        bad, good = transport.imap_rows(Broken(), FOLDERS)
+        self.assertTrue(bad["unsafe"])
+        self.assertEqual(good["body"], "question")
 
     def test_policy_fails_closed(self):
         for config in ({}, {ACCOUNT: ["*@example.org"]}, {ACCOUNT: [PEER, None]}, []):
