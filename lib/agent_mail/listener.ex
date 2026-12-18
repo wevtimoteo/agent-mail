@@ -73,7 +73,11 @@ defmodule AgentMail.Listener do
   end
 
   defp idle?(config) do
-    {_, code} = System.cmd("python3", ["-I", "priv/transport.py", config.account, "60"])
-    code == 0
+    AgentMail.IMAP.session(
+      config.account,
+      &AgentMail.IMAP.idle(&1, AgentMail.Transport.folders())
+    )
+  rescue
+    _ -> false
   end
 end

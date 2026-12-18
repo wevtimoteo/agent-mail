@@ -43,27 +43,78 @@ defmodule AgentMail.Assistant do
     if byte_size(prompt) > 100_000 do
       :error
     else
-      port =
-        Port.open(
-          {:spawn_executable, System.find_executable("python3")},
-          [
-            :binary,
-            :exit_status,
-            :use_stdio,
-            {:args, ["-I", "priv/assistant.py", name]},
-            {:env, Enum.map(env, fn {k, v} -> {String.to_charlist(k), String.to_charlist(v)} end)}
-          ]
-        )
-
-      Port.command(port, [<<byte_size(prompt)::32>>, prompt])
-      collect(port, "")
+      invoke(name, prompt, env)
     end
+  end
+
+  defp flags("claude"),
+    do: [
+      "-p",
+      "--tools",
+      "",
+      "--strict-mcp-config",
+      "--no-session-persistence",
+      "--setting-sources",
+      "",
+      "--disable-slash-commands"
+    ]
+
+  defp flags("codex"),
+    do:
+      ~w(exec --ephemeral --ignore-user-config --skip-git-repo-check --sandbox read-only --disable shell_tool --disable unified_exec -c web_search="disabled" -)
+
+  defp invoke(name, prompt, env) do
+    dir =
+      Path.join(
+        System.tmp_dir!(),
+        "agent-mail-" <> Base.url_encode64(:crypto.strong_rand_bytes(18))
+      )
+
+    File.mkdir!(dir)
+
+    try do
+      File.chmod!(dir, 0o700)
+      File.write!(Path.join(dir, "input"), prompt, [:exclusive])
+
+      clean =
+        System.get_env()
+        |> Map.merge(Map.new(env))
+        |> Enum.map(fn {key, value} ->
+          {String.to_charlist(key),
+           if(key in ~w(HOME PATH LANG USER TMPDIR CODEX_HOME CLAUDE_CONFIG_DIR),
+             do: String.to_charlist(value),
+             else: false
+           )}
+        end)
+
+      # Ports cannot half-close stdin. Redirect a private file, never interpolate mail into a command.
+      args = ["-c", ~S(exec "$@" < input), "agent-mail", name | flags(name)]
+
+      port =
+        Port.open({:spawn_executable, "/bin/sh"}, [
+          :binary,
+          :exit_status,
+          :use_stdio,
+          {:cd, dir},
+          {:args, args},
+          {:env, clean}
+        ])
+
+      collect(port, "")
+    after
+      File.rm_rf(dir)
+    end
+  rescue
+    _ -> :error
   end
 
   defp collect(port, acc) do
     receive do
       {^port, {:data, chunk}} ->
-        collect(port, acc <> chunk)
+        collect(
+          port,
+          acc <> binary_part(chunk, 0, min(byte_size(chunk), 50_000 - byte_size(acc)))
+        )
 
       {^port, {:exit_status, 0}} ->
         {:ok, acc |> String.split("\n") |> Enum.map_join("\n", &Inbox.clean/1)}

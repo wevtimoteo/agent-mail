@@ -5,6 +5,5 @@
 /_build/
 /deps/
 /erl_crash.dump
-__pycache__/
 /tmp/
 *.sqlite3*
